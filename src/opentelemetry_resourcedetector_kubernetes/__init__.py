@@ -1,7 +1,8 @@
 # The detectors accept every `K8S_` and `CONTAINER_` constant of
 # ResourceAttributes.  The modules that replace that deprecated class define
 # more constants, so reading them instead would change what is detected.
-# pyright: reportDeprecated=false
+# For that reason, each line that uses ResourceAttributes ignores ty's
+# deprecated rule.
 
 import functools
 import os
@@ -10,7 +11,7 @@ from importlib.metadata import version
 from typing import Dict, Tuple, Union
 
 from opentelemetry.sdk.resources import Resource, ResourceDetector
-from opentelemetry.semconv.resource import ResourceAttributes
+from opentelemetry.semconv.resource import ResourceAttributes  # ty: ignore[deprecated]
 
 __version__ = version("opentelemetry_resourcedetector_kubernetes")
 
@@ -65,17 +66,17 @@ class KubernetesResourceDetector(ResourceDetector):
             return Resource.get_empty()
 
         attributes: Attributes = {
-            ResourceAttributes.CONTAINER_RUNTIME: "kubernetes",
-            ResourceAttributes.K8S_POD_UID: self.pod_uid(),
-            ResourceAttributes.CONTAINER_ID: self.container_id(),
+            ResourceAttributes.CONTAINER_RUNTIME: "kubernetes",  # ty: ignore[deprecated]
+            ResourceAttributes.K8S_POD_UID: self.pod_uid(),  # ty: ignore[deprecated]
+            ResourceAttributes.CONTAINER_ID: self.container_id(),  # ty: ignore[deprecated]
         }
         return Resource.create(attributes)
 
 
 class KubernetesDownwardAPIEnvironmentResourceDetector(KubernetesResourceDetector):
     DETECTABLE: dict[str, str] = {
-        constant: getattr(ResourceAttributes, constant)
-        for constant in dir(ResourceAttributes)
+        constant: getattr(ResourceAttributes, constant)  # ty: ignore[deprecated]
+        for constant in dir(ResourceAttributes)  # ty: ignore[deprecated]
         if constant.startswith(("K8S_", "CONTAINER_"))
     }
 
@@ -105,8 +106,8 @@ class KubernetesDownwardAPIEnvironmentResourceDetector(KubernetesResourceDetecto
 class KubernetesDownwardAPIVolumeResourceDetector(KubernetesResourceDetector):
     # https://kubernetes.io/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/
     DETECTABLE: set[str] = {
-        getattr(ResourceAttributes, constant)
-        for constant in dir(ResourceAttributes)
+        getattr(ResourceAttributes, constant)  # ty: ignore[deprecated]
+        for constant in dir(ResourceAttributes)  # ty: ignore[deprecated]
         if constant.startswith(("K8S_", "CONTAINER_"))
     }
 
